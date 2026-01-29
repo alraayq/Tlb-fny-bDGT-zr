@@ -1,34 +1,35 @@
 import React from "react";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import MainTabNavigator from "@/navigation/MainTabNavigator";
-import ModalScreen from "@/screens/ModalScreen";
-import { useScreenOptions } from "@/hooks/useScreenOptions";
+import { ActivityIndicator, View } from "react-native";
 
-export type RootStackParamList = {
-  Main: undefined;
-  Modal: undefined;
-};
-
-const Stack = createNativeStackNavigator<RootStackParamList>();
+import AuthNavigator from "@/navigation/AuthNavigator";
+import ClientNavigator from "@/navigation/ClientTabNavigator";
+import TechnicianNavigator from "@/navigation/TechnicianTabNavigator";
+import AdminNavigator from "@/navigation/AdminNavigator";
+import { useAuth } from "@/contexts/AuthContext";
+import { AppColors } from "@/constants/theme";
 
 export default function RootStackNavigator() {
-  const screenOptions = useScreenOptions();
+  const { user, isLoading, isAuthenticated } = useAuth();
 
-  return (
-    <Stack.Navigator screenOptions={screenOptions}>
-      <Stack.Screen
-        name="Main"
-        component={MainTabNavigator}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="Modal"
-        component={ModalScreen}
-        options={{
-          presentation: "modal",
-          headerTitle: "Modal",
-        }}
-      />
-    </Stack.Navigator>
-  );
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+        <ActivityIndicator size="large" color={AppColors.primary} />
+      </View>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <AuthNavigator />;
+  }
+
+  switch (user?.role) {
+    case "admin":
+      return <AdminNavigator />;
+    case "technician":
+      return <TechnicianNavigator />;
+    case "client":
+    default:
+      return <ClientNavigator />;
+  }
 }
