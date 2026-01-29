@@ -1,4 +1,4 @@
-import { Text, type TextProps } from "react-native";
+import { Text, type TextProps, Platform } from "react-native";
 
 import { useTheme } from "@/hooks/useTheme";
 import { Typography } from "@/constants/theme";
@@ -7,6 +7,27 @@ export type ThemedTextProps = TextProps & {
   lightColor?: string;
   darkColor?: string;
   type?: "h1" | "h2" | "h3" | "h4" | "body" | "small" | "link";
+};
+
+const getFontFamily = (weight: string) => {
+  if (Platform.OS === "web") {
+    switch (weight) {
+      case "700":
+        return "Cairo_700Bold, system-ui, -apple-system, sans-serif";
+      case "600":
+        return "Cairo_600SemiBold, system-ui, -apple-system, sans-serif";
+      default:
+        return "Cairo_400Regular, system-ui, -apple-system, sans-serif";
+    }
+  }
+  switch (weight) {
+    case "700":
+      return "Cairo_700Bold";
+    case "600":
+      return "Cairo_600SemiBold";
+    default:
+      return "Cairo_400Regular";
+  }
 };
 
 export function ThemedText({
@@ -35,27 +56,41 @@ export function ThemedText({
   };
 
   const getTypeStyle = () => {
-    switch (type) {
-      case "h1":
-        return Typography.h1;
-      case "h2":
-        return Typography.h2;
-      case "h3":
-        return Typography.h3;
-      case "h4":
-        return Typography.h4;
-      case "body":
-        return Typography.body;
-      case "small":
-        return Typography.small;
-      case "link":
-        return Typography.link;
-      default:
-        return Typography.body;
-    }
+    const baseStyle = (() => {
+      switch (type) {
+        case "h1":
+          return Typography.h1;
+        case "h2":
+          return Typography.h2;
+        case "h3":
+          return Typography.h3;
+        case "h4":
+          return Typography.h4;
+        case "body":
+          return Typography.body;
+        case "small":
+          return Typography.small;
+        case "link":
+          return Typography.link;
+        default:
+          return Typography.body;
+      }
+    })();
+
+    return {
+      ...baseStyle,
+      fontFamily: getFontFamily(baseStyle.fontWeight),
+    };
   };
 
   return (
-    <Text style={[{ color: getColor() }, getTypeStyle(), style]} {...rest} />
+    <Text 
+      style={[
+        { color: getColor(), writingDirection: "rtl" }, 
+        getTypeStyle(), 
+        style
+      ]} 
+      {...rest} 
+    />
   );
 }
